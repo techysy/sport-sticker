@@ -1,4 +1,4 @@
-name: Deploy RideSticker to GitHub Pages
+name: Deploy SportSticker to GitHub Pages
 
 on:
   push:

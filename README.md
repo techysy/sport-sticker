@@ -1,24 +1,25 @@
-# RideSticker Studio · 透明运动数据贴图
+# SportSticker Studio · 透明运动数据贴图
 
-[![GitHub Pages](https://img.shields.io/badge/Demo-Online%20Pages-ff5a1a)](https://shiyangyu.com/ride-sticker/)
+[![GitHub Pages](https://img.shields.io/badge/Demo-Online%20Pages-ff5a1a)](https://shiyangyu.com/sport-sticker/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 [![Browser Local](https://img.shields.io/badge/Privacy-100%25%20Browser%20Local-0f9488)](#)
 
-> **零门槛 · 免登录 · 免 API 凭据 · 纯浏览器本地处理**
+> **全运动支持 · 零门槛 · 免登录 · 免 API 凭据 · 纯浏览器本地处理**
 >
-> 直接在浏览器中导入本地 `.fit` 或 `.gpx` 运动文件，精细裁切任意爬坡或间歇赛段，一键导出真透明 Alpha PNG 贴图，或直接与照片合成保存。所有解析与渲染 100% 在本地浏览器完成，轨迹文件与照片永不上传任何服务器。
+> 支持**骑行、跑步、越野跑、徒步登山、健走、游泳**等全运动类型！直接在浏览器中导入本地 `.fit` 或 `.gpx` 文件，精细裁切任意赛段并自动适配均速/配速与踏频/步频单位，一键导出真透明 Alpha PNG 贴图，或直接与照片合成保存。所有解析与渲染 100% 在本地浏览器完成，轨迹文件与照片永不上传任何服务器。
 
-👉 **立即在线使用**：**[https://shiyangyu.com/ride-sticker/](https://shiyangyu.com/ride-sticker/)**（[English README](./README.en.md)）
+👉 **立即在线使用**：**[https://shiyangyu.com/sport-sticker/](https://shiyangyu.com/sport-sticker/)**（[English README](./README.en.md)）
 
 <p align="center">
-  <img alt="RideSticker Studio 桌面端工作台" src="docs/screenshots/sticker-studio-desktop.png" width="560">
-  <img alt="RideSticker Studio 手机端照片合成" src="docs/screenshots/sticker-studio-mobile.png" width="210">
+  <img alt="SportSticker Studio 桌面端工作台" src="docs/screenshots/sticker-studio-desktop.png" width="560">
+  <img alt="SportSticker Studio 手机端照片合成" src="docs/screenshots/sticker-studio-mobile.png" width="210">
   <br>
   <sub>左：桌面端工作台（17 套版式 · 14 套字体 · 海拔渐变轨迹） · 右：手机端照片叠加合成与底部快捷导出</sub>
 </p>
 
 ## ✨ 核心特性
 
+- 🏃 **全运动类型自适应**：自动识别 FIT / GPX 中的运动类型（骑行 / 跑步 / 越野 / 徒步 / 健走 / 游泳），渲染对应运动图标，跑步/徒步自动切换配速（`/km`）与步频（`spm`），骑行展示均速（`km/h`）与踏频（`rpm`）· 功率（`W`）
 - 🔒 **免凭据零门槛**：无需注册、无需 Strava API 凭据或 OAuth 授权、无需安装后端，打开网页拖入 `.fit` / `.gpx` 文件（或点击「试一试示例路线」）即可使用
 - 🎨 **17 套版式 × 14 套字体 × 自定义轨迹色**：包含磨砂玻璃卡、杂志海报、爬坡剖面、HUD 遥测、经典竖卡、小票清单等 17 套版式；支持海拔渐变色或任意十六进制取色，支持单指拖拽磁吸居中与文字/轨迹独立微调
 - ✂️ **赛段精细裁切与海拔校准**：内置 Leaflet 地图（浅色 / 街道 / 卫星三底图），拖动 `S`/`E` 端点或双滑块截取任意爬坡与独立赛段，实时重算距离、爬升、均速/配速、功率、心率与路书 CP 点；支持隧道尖峰插值校准与手动爬升覆盖
