@@ -37,6 +37,9 @@ const I18N = {
     stk_cropCard: '赛段精细裁切',
     stk_cropTip: '可拖动地图 S/E 端点或下方滑块，精确截取独立赛段',
     stk_metrics: '展示指标（按裁切段重算）',
+    stk_metricsCollapse: '收起',
+    stk_metricsExpand: '展开',
+    stk_metricsSelected: '已选 {n} 项',
     stk_preview: '贴图预览',
     stk_foldPreview: '收起预览',
     stk_unfoldPreview: '展开预览',
@@ -61,6 +64,8 @@ const I18N = {
     stk_changePhoto: '换照片',
     stk_wideOn: '加宽画布',
     stk_wideOff: '标准宽度',
+    stk_fullPreviewOn: '全屏预览',
+    stk_fullPreviewOff: '退出全屏',
     stk_tuneSticker: '整张贴图',
     stk_photoAspect: '照片画幅',
     stk_photoOrig: '原图比例',
@@ -105,6 +110,18 @@ const I18N = {
     stk_nameLbl: '标题',
     stk_elemsLbl: '显示项',
     stk_titlePh: '赛段/活动标题（可留空）',
+    stk_extraLbl: '样式参数',
+    stk_extraTemp: '温度 (°C)',
+    stk_extraStartTime: '开始时间',
+    stk_locStyleRegionCity: '地区 + 城市',
+    stk_locStyleCityStreet: '城市 + 街道',
+    stk_locNamePh: '地点（如 南华镇）',
+    stk_locCityPh: '城市 / 地点（如 成都市）',
+    stk_locRegionPh: '地区（如 中国 · 四川省）',
+    stk_locStreetPh: '街道 / 路名（如 梨花街）',
+    stk_locStreetCityPh: '城市（如 成都市）',
+    stk_locResolve: '自动识别',
+    stk_locResolveFail: '未能从坐标识别地点（可手动填写）',
     stk_showRoute: '轨迹',
     stk_showStart: '起点',
     stk_showEnd: '终点',
@@ -122,10 +139,19 @@ const I18N = {
     stk_snapY: '垂直居中',
     stk_snapBoth: '水平+垂直居中',
     stk_cpCard: '路书 CP 打卡点',
-    stk_cpPh: '补给点/垭口名',
+    stk_cpPh: '补给点/垭口/起终点名',
+    stk_cpPos: '打卡点定位',
+    stk_cpAddCur: '+ 添加此处 CP',
     stk_cpAddS: '+ 标起点 S',
     stk_cpAddE: '+ 标终点 E',
-    stk_cpEmpty: '文件未含内置 CP 点，可拖 S/E 滑块定位后点击下方手动添加',
+    stk_cpDefaultStart: '起点',
+    stk_cpDefaultEnd: '终点',
+    stk_cpRename: '重命名 CP',
+    stk_cpRenameHint: '点击重命名',
+    stk_cpPickHint: '拖动滑块、输入里程，或点击上方地图轨迹 / 海拔图定位后添加中间 CP',
+    stk_cpPickPin: '待添加 CP · {km}',
+    stk_cpAddAtKm: '+ 添加 CP ({km})',
+    stk_cpEmpty: '文件未含内置 CP 点，可拖动定位滑块、输入里程或点击地图/海拔图后添加',
     stk_cpOut: '裁切外',
     stk_export: '导出透明 PNG',
     stk_copy: '复制 PNG',
@@ -144,6 +170,7 @@ const I18N = {
     fit_parseFail: '解析失败',
     fit_remove: '移除',
     fit_cropReset: '重置',
+    fit_cropDone: '退出全屏',
     fit_cropRange: '点 {a} – {b} / {n}',
     fit_stripPower: '功率',
     fit_stripHr: '心率',
@@ -190,6 +217,7 @@ const I18N = {
     map_sat: '卫星',
     map_unavailable: '地图库未加载',
     modal_cancel: '取消',
+    modal_save: '保存',
   },
   en: {
     app_title: 'SportSticker Studio',
@@ -197,7 +225,7 @@ const I18N = {
     stk_title: 'Transparent PNG Sticker',
     stk_hint: 'Supports cycling, running, trail, hiking, swimming & more — drop local FIT or GPX files with zero credentials or login, crop any segment with recalculated metrics, and export a transparent PNG or composed photo locally.',
     stk_emptyTitle: 'Choose or drop a FIT / GPX file to craft a transparent sticker',
-    stk_emptyBody: 'Isolate any climb or segment, customize 17 layouts & 14 fonts, and export a true transparent RGBA PNG or composed photo on any device.',
+    stk_emptyBody: 'Isolate any climb or segment, customize 21 layouts & 14 fonts, and export a true transparent RGBA PNG or composed photo on any device.',
     stk_addCard: 'Choose FIT / GPX',
     stk_addSub: 'Drop .fit / .gpx or switch files',
     stk_trySample: 'Try Sample Track',
@@ -206,6 +234,9 @@ const I18N = {
     stk_cropCard: 'Segment Crop',
     stk_cropTip: 'Drag map S/E handles or sliders below to isolate a segment',
     stk_metrics: 'Metrics (recalculated for crop)',
+    stk_metricsCollapse: 'Collapse',
+    stk_metricsExpand: 'Expand',
+    stk_metricsSelected: '{n} selected',
     stk_preview: 'Preview',
     stk_foldPreview: 'Hide Preview',
     stk_unfoldPreview: 'Show Preview',
@@ -230,6 +261,8 @@ const I18N = {
     stk_changePhoto: 'Change Photo',
     stk_wideOn: 'Wider Canvas',
     stk_wideOff: 'Standard Width',
+    stk_fullPreviewOn: 'Fullscreen',
+    stk_fullPreviewOff: 'Exit Fullscreen',
     stk_tuneSticker: 'Whole Sticker',
     stk_photoAspect: 'Photo Ratio',
     stk_photoOrig: 'Original',
@@ -274,6 +307,18 @@ const I18N = {
     stk_nameLbl: 'Title',
     stk_elemsLbl: 'Layers',
     stk_titlePh: 'Segment or ride title (optional)',
+    stk_extraLbl: 'Preset Fields',
+    stk_extraTemp: 'Temp (°C)',
+    stk_extraStartTime: 'Start Time',
+    stk_locStyleRegionCity: 'Region + City',
+    stk_locStyleCityStreet: 'City + Street',
+    stk_locNamePh: 'Place (e.g. Nanhua)',
+    stk_locCityPh: 'City / Place (e.g. Chengdu)',
+    stk_locRegionPh: 'Region (e.g. China)',
+    stk_locStreetPh: 'Street / Road (e.g. Market St)',
+    stk_locStreetCityPh: 'City (e.g. Chengdu)',
+    stk_locResolve: 'Auto Detect',
+    stk_locResolveFail: 'Could not detect location (you can enter it manually)',
     stk_showRoute: 'Route',
     stk_showStart: 'Start',
     stk_showEnd: 'End',
@@ -291,10 +336,19 @@ const I18N = {
     stk_snapY: 'V-Centered',
     stk_snapBoth: 'Centered',
     stk_cpCard: 'Route Checkpoints (CP)',
-    stk_cpPh: 'CP / Pass name',
+    stk_cpPh: 'CP / Start / End name',
+    stk_cpPos: 'CP Position',
+    stk_cpAddCur: '+ Add at Pin',
     stk_cpAddS: '+ Add at S',
     stk_cpAddE: '+ Add at E',
-    stk_cpEmpty: 'No embedded CPs — drag S/E handles or sliders to add one manually',
+    stk_cpDefaultStart: 'Start',
+    stk_cpDefaultEnd: 'End',
+    stk_cpRename: 'Rename CP',
+    stk_cpRenameHint: 'Click to rename',
+    stk_cpPickHint: 'Drag slider, enter distance, or click the map / elevation profile above to place a CP anywhere',
+    stk_cpPickPin: 'CP pin · {km}',
+    stk_cpAddAtKm: '+ Add CP ({km})',
+    stk_cpEmpty: 'No embedded CPs — use the slider, km input, or click the map/profile to add one',
     stk_cpOut: 'outside',
     stk_export: 'Export PNG',
     stk_copy: 'Copy PNG',
@@ -313,6 +367,7 @@ const I18N = {
     fit_parseFail: 'Parse failed',
     fit_remove: 'Remove',
     fit_cropReset: 'Reset',
+    fit_cropDone: 'Done',
     fit_cropRange: 'Pts {a} – {b} / {n}',
     fit_stripPower: 'Power',
     fit_stripHr: 'HR',
@@ -359,6 +414,7 @@ const I18N = {
     map_sat: 'Satellite',
     map_unavailable: 'Map library unavailable',
     modal_cancel: 'Cancel',
+    modal_save: 'Save',
   },
 };
 
@@ -851,9 +907,141 @@ function openManualEleModal(cfg) {
   requestAnimationFrame(renderPreview);
 }
 
+function bindStickerWebUiEvents() {
+  const on = (id, ev, fn) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!target || typeof target.closest !== 'function') return;
+
+    const langBtn = target.closest('[data-lang]');
+    if (langBtn) { setLang(langBtn.dataset.lang); return; }
+
+    const themeModeBtn = target.closest('[data-theme-mode]');
+    if (themeModeBtn) { setThemeMode(themeModeBtn.dataset.themeMode); return; }
+
+    const secBtn = target.closest('[data-stk-sec]');
+    if (secBtn) { setMobileStyleSec(secBtn.dataset.stkSec); return; }
+
+    if (typeof StickerUI === 'undefined') return;
+
+    const bgBtn = target.closest('[data-stk-bg]');
+    if (bgBtn) { StickerUI.setBgPreview(bgBtn.dataset.stkBg); return; }
+
+    const scaleBtn = target.closest('[data-stk-scale]');
+    if (scaleBtn) { StickerUI.setScale(Number(scaleBtn.dataset.stkScale)); return; }
+
+    const itabBtn = target.closest('[data-stk-itab]');
+    if (itabBtn) { StickerUI.setInspectorTab(itabBtn.dataset.stkItab); return; }
+
+    const thBtn = target.closest('[data-stk-theme]');
+    if (thBtn) { StickerUI.setTheme(thBtn.dataset.stkTheme); return; }
+
+    const lwBtn = target.closest('[data-stk-lw]');
+    if (lwBtn) { StickerUI.setLineWidth(Number(lwBtn.dataset.stkLw)); return; }
+
+    const aspBtn = target.closest('[data-stk-aspect]');
+    if (aspBtn) { StickerUI.setAspect(aspBtn.dataset.stkAspect); return; }
+
+    const paspBtn = target.closest('[data-stk-paspect]');
+    if (paspBtn) { StickerUI.setPhotoAspect(paspBtn.dataset.stkPaspect); return; }
+
+    const unitBtn = target.closest('[data-stk-unit]');
+    if (unitBtn) { StickerUI.setUnit(unitBtn.dataset.stkUnit); return; }
+
+    const spBtn = target.closest('[data-stk-spmode]');
+    if (spBtn) { StickerUI.setSpeedMode(spBtn.dataset.stkSpmode); return; }
+
+    const locStBtn = target.closest('[data-stk-locstyle]');
+    if (locStBtn) { StickerUI.setLocationStyle(locStBtn.dataset.stkLocstyle); return; }
+
+    const tgtBtn = target.closest('[data-stk-target]');
+    if (tgtBtn) { StickerUI.setEditTarget(tgtBtn.dataset.stkTarget); return; }
+
+    const actBtn = target.closest('[data-sw-act]');
+    if (!actBtn) return;
+    const act = actBtn.dataset.swAct;
+    if (act === 'demo' && typeof window.loadDemoStickerTrack === 'function') window.loadDemoStickerTrack();
+    else if (act === 'clearAll') StickerUI.clearAll();
+    else if (act === 'pickPreviewBg') StickerUI.pickPreviewBg();
+    else if (act === 'toggleWide') StickerUI.toggleWidePreview();
+    else if (act === 'toggleStageFs') StickerUI.toggleStageFullscreen();
+    else if (act === 'toggleFold') toggleMobilePreviewFold();
+    else if (act === 'exportPhoto') StickerUI.exportComposedPhoto();
+    else if (act === 'copyPhoto') StickerUI.copyComposedPhoto();
+    else if (act === 'exportPng') StickerUI.exportPng();
+    else if (act === 'copyPng') StickerUI.copyPng();
+    else if (act === 'goCrop') StickerUI.setInspectorTab('crop');
+    else if (act === 'goStyle') StickerUI.setInspectorTab('style');
+    else if (act === 'togglePreset') StickerUI.togglePicker('preset');
+    else if (act === 'toggleFont') StickerUI.togglePicker('font');
+    else if (act === 'activateCustomColor') StickerUI.activateCustomColor();
+    else if (act === 'resolveLoc') StickerUI.resolveLocationNow();
+    else if (act === 'resetTransform') StickerUI.resetTransform('all');
+    else if (act === 'openManualEle') StickerUI.openManualEle();
+    else if (act === 'restoreEle') StickerUI.restoreElevation();
+    else if (act === 'resetCrop') StickerUI.resetCrop();
+    else if (act === 'toggleMetricsBtn') { e.stopPropagation(); StickerUI.toggleMetricsCollapse(); }
+    else if (act === 'toggleMetrics') StickerUI.toggleMetricsCollapse();
+    else if (act === 'clearEleOverrides') StickerUI.clearEleOverrides();
+    else if (act === 'addCpCursor') StickerUI.addCpAt('cursor');
+    else if (act === 'addCpStart') StickerUI.addCpAt('start');
+    else if (act === 'addCpEnd') StickerUI.addCpAt('end');
+  });
+
+  document.addEventListener('change', (e) => {
+    const inp = e.target;
+    if (inp && inp.dataset && inp.dataset.stkFlag && typeof StickerUI !== 'undefined') {
+      StickerUI.toggleFlag(inp.dataset.stkFlag, inp.checked);
+    }
+  });
+
+  on('stkCustomColorPicker', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setCustomColor(e.target.value, true); });
+  on('stkCustomColorPicker', 'change', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setCustomColor(e.target.value, false); });
+  on('stkCustomColorHex', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.onCustomHexInput(e.target.value); });
+  on('stkCustomColorHex', 'keydown', (e) => {
+    if (e.key === 'Enter' && typeof StickerUI !== 'undefined') {
+      e.preventDefault();
+      if (StickerUI.commitCustomHex(e.target.value, false)) e.target.blur();
+    }
+  });
+  on('stkCustomColorHex', 'blur', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.commitCustomHex(e.target.value, true); });
+  on('stkTitleInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setTitle(e.target.value); });
+  on('stkTempInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setExtraField('temp', e.target.value); });
+  on('stkStartTimeInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setExtraField('startTime', e.target.value); });
+  on('stkLocNameInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setExtraField('locationName', e.target.value); });
+  on('stkLocRegionInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setExtraField('locationRegion', e.target.value); });
+  on('stkTuneScale', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setTransform('scale', e.target.value); });
+  on('stkTuneX', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setTransform('x', e.target.value); });
+  on('stkTuneY', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setTransform('y', e.target.value); });
+  on('stkStartRange', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.onSliderInput('start', e.target.value); });
+  on('stkEndRange', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.onSliderInput('end', e.target.value); });
+  on('stkGainInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setEleOverride('gain', e.target.value); });
+  on('stkMaxEleInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setEleOverride('maxEle', e.target.value); });
+  on('stkCpKmInput', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setCpKm(e.target.value, true); });
+  on('stkCpKmInput', 'change', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.setCpKm(e.target.value, false); });
+  on('stkCpKmInput', 'keydown', (e) => {
+    if (e.key === 'Enter' && typeof StickerUI !== 'undefined') {
+      e.preventDefault();
+      StickerUI.setCpKm(e.target.value, false);
+    }
+  });
+  on('stkCpPosRange', 'input', (e) => { if (typeof StickerUI !== 'undefined') StickerUI.onCpSliderInput(e.target.value); });
+  on('stkCpName', 'keydown', (e) => {
+    if (e.key === 'Enter' && typeof StickerUI !== 'undefined') {
+      e.preventDefault();
+      StickerUI.addCpAt('cursor');
+    }
+  });
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   applyTheme();
   applyLang();
+  bindStickerWebUiEvents();
 
   // iOS / iPadOS Safari 文件选择器如果限制 accept=".fit,.gpx"，iCloud Drive 里的 .fit 文件会被置灰
   const ua = String(navigator.userAgent || '');

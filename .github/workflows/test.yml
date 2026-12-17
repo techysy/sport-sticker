@@ -1,0 +1,57 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Version consistency & extension sync check
+        run: |
+          set -euo pipefail
+          V_FILE=$(tr -d '[:space:]' < VERSION)
+          V_PKG=$(node -p "require('./package.json').version")
+          V_EXT=$(node -p "require('./extension/manifest.json').version")
+          echo "VERSION=$V_FILE package.json=$V_PKG extension/manifest.json=$V_EXT"
+          [ -n "$V_FILE" ] || { echo "ERROR: VERSION is empty"; exit 1; }
+          [ "$V_PKG" = "$V_FILE" ] || { echo "ERROR: package.json($V_PKG) != VERSION($V_FILE)"; exit 1; }
+          [ "$V_EXT" = "$V_FILE" ] || { echo "ERROR: extension/manifest.json($V_EXT) != VERSION($V_FILE)"; exit 1; }
+          node scripts/sync-extension.mjs --check
+
+      - name: JS syntax checks
+        run: |
+          set -euo pipefail
+          for f in sticker-web.js static/fit.js static/gpx.js static/sticker.js static/sticker-ui.js static/trackmap.js extension/background.js extension/content-strava.js extension/ext-bridge.js minitool/src/app.js minitool/src/demo.js minitool/src/mp4-muxer.js minitool/src/video-engine.js; do
+            node --check "$f"
+          done
+
+      - name: UI & web studio selftest
+        run: node scripts/ui-selftest.mjs
+
+      - name: GPX selftest
+        run: node scripts/gpx-selftest.mjs
+
+      - name: Sticker selftest
+        run: node scripts/sticker-selftest.mjs
+
+      - name: Extension selftest
+        run: node scripts/extension-selftest.mjs
+
+      - name: Minitool build & selftest
+        run: node scripts/minitool-selftest.mjs
+
+      - name: FIT selftest (independent fit-file-parser oracle)
+        run: |
+          npm install fit-file-parser --no-save
+          node scripts/fit-selftest.mjs

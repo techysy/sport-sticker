@@ -1,0 +1,23 @@
+{
+  "name": "sport-sticker",
+  "version": "3.3.0",
+  "private": true,
+  "description": "SportSticker Studio — 纯浏览器本地透明运动数据贴图工作台、Strava Chrome MV3 扩展与小红书小工具统一仓库",
+  "scripts": {
+    "sync:extension": "node scripts/sync-extension.mjs",
+    "sync:core:check": "node scripts/sync-core.mjs --check",
+    "build:extension": "node scripts/sync-extension.mjs --zip",
+    "build:minitool": "node scripts/build-minitool.mjs --zip",
+    "build": "npm run build:extension && npm run build:minitool",
+    "test:ui": "node scripts/ui-selftest.mjs",
+    "test:gpx": "node scripts/gpx-selftest.mjs",
+    "test:sticker": "node scripts/sticker-selftest.mjs",
+    "test:extension": "node scripts/extension-selftest.mjs",
+    "test:minitool": "node scripts/minitool-selftest.mjs",
+    "test:fit": "node scripts/fit-selftest.mjs",
+    "test": "npm run test:ui && npm run test:gpx && npm run test:sticker && npm run test:extension && npm run test:minitool && npm run test:fit"
+  },
+  "devDependencies": {
+    "fit-file-parser": "^6.2.2"
+  }
+}

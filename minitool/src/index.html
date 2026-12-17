@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>运动透明贴图合成</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: #f2f3f7;
+      color: #16181d;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      height: var(--app-height, 100%);
+      width: 100%;
+      background: #f2f3f7;
+    }
+    .boot-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      color: #7f8594;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="top-bar" id="topBar">
+      <div class="brand-pill">
+        <div class="brand">
+          <span class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="28" height="28">
+              <defs>
+                <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ff6e30" />
+                  <stop offset="100%" stop-color="#fc4c02" />
+                </linearGradient>
+              </defs>
+              <rect width="64" height="64" rx="16" fill="url(#logoGrad)" />
+              <path d="M16 42 C22 26, 30 34, 34 22 C37 14, 44 16, 48 24" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+              <circle cx="16" cy="42" r="4" fill="#10b981" stroke="#ffffff" stroke-width="2" />
+              <circle cx="48" cy="24" r="3.5" fill="#ffffff" />
+              <path d="M16 50 H48" stroke="rgba(255,255,255,0.82)" stroke-width="3.5" stroke-linecap="round" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <h1 class="brand-title">运动贴图合成</h1>
+            <p class="brand-sub" id="envBadge">底图照片 + 透明运动贴图一键合图</p>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="btnDemo" title="加载示例">示例</button>
+        <button type="button" class="icon-btn" id="btnTheme" title="切换明暗主题" aria-label="切换主题">深色</button>
+      </div>
+    </header>
+
+    <main class="stage-area" id="stageArea">
+      <div class="stage-toolbar">
+        <button type="button" class="pick-chip" id="btnPickBg">
+          <span class="chip-dot chip-dot-bg"></span>
+          <span id="bgStatusLabel">换底图(照片/视频)</span>
+        </button>
+        <button type="button" class="pick-chip" id="btnPickSticker">
+          <span class="chip-dot chip-dot-stk"></span>
+          <span id="stickerStatusLabel">换透明贴图</span>
+        </button>
+      </div>
+
+      <div class="stage-viewport" id="stageViewport">
+        <div class="canvas-frame" id="canvasFrame">
+          <canvas id="previewCanvas"></canvas>
+          <div class="snap-guide snap-guide-v" id="snapGuideV" aria-hidden="true"></div>
+          <div class="snap-guide snap-guide-h" id="snapGuideH" aria-hidden="true"></div>
+          <div class="snap-badge" id="snapBadge" aria-hidden="true">已居中</div>
+          <div class="demo-tag" id="demoTag">内置示例 · 可拖动或换图</div>
+          <div class="boot-placeholder" id="bootPlaceholder" role="status">
+            <p>正在准备合成画布…</p>
+            <p>支持单指拖动贴图、双指缩放与旋转；若长时间未就绪，请退出后重新打开。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-bar" id="videoBar" style="display:none;">
+        <button type="button" class="video-play-btn" id="btnVideoPlay" aria-label="播放或暂停视频">▶</button>
+        <input type="range" class="video-seek" id="videoSeekRange" min="0" max="1000" step="1" value="0" aria-label="视频播放进度" />
+        <span class="video-time" id="videoTimeLabel">00:00 / 00:00</span>
+        <button type="button" class="video-mute-btn" id="btnVideoMute" aria-label="切换预览声音">静音</button>
+      </div>
+
+      <div class="stage-meta-row">
+        <span class="meta-text" id="stageMetaText">3:4 · 单指拖动 · 双指缩放/旋转</span>
+        <div class="meta-actions">
+          <div class="layer-switch" id="layerSwitchGroup" style="display:none;">
+            <button type="button" class="mini-seg active" data-layer="sticker">拖贴纸</button>
+            <button type="button" class="mini-seg" data-layer="watermark">拖水印</button>
+          </div>
+          <button type="button" class="mini-link-btn" id="btnQuickCenter">居中对齐</button>
+          <button type="button" class="mini-link-btn" id="btnFullPreview">全屏</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="control-dock" id="controlDock" aria-label="调节面板">
+      <div class="dock-sheet">
+        <div class="dock-tabs" role="tablist">
+          <button type="button" class="dock-tab active" data-tab="source" role="tab" aria-selected="true">图源画幅</button>
+          <button type="button" class="dock-tab" data-tab="transform" role="tab" aria-selected="false">位置大小</button>
+          <button type="button" class="dock-tab" data-tab="effects" role="tab" aria-selected="false">效果去底</button>
+          <button type="button" class="dock-tab" data-tab="watermark" role="tab" aria-selected="false">水印Logo</button>
+        </div>
+
+        <div class="dock-body" id="dockBody">
+        <div class="tab-pane active" data-pane="source">
+          <div class="ctrl-row">
+            <span class="ctrl-label">画幅比例</span>
+            <div class="pill-group" id="ratioGroup">
+              <button type="button" class="pill-btn" data-ratio="orig">原图</button>
+              <button type="button" class="pill-btn active" data-ratio="3:4">3:4</button>
+              <button type="button" class="pill-btn" data-ratio="4:5">4:5</button>
+              <button type="button" class="pill-btn" data-ratio="1:1">1:1</button>
+            </div>
+          </div>
+          <div class="ctrl-row" id="photoQualityRow">
+            <span class="ctrl-label">导出画质</span>
+            <div class="pill-group" id="qualityGroup">
+              <button type="button" class="pill-btn active" data-maxedge="2160">高清 2K</button>
+              <button type="button" class="pill-btn" data-maxedge="3200">超清 3K</button>
+            </div>
+          </div>
+          <div class="ctrl-row" id="videoQualityRow" style="display:none;">
+            <span class="ctrl-label">视频画质</span>
+            <div class="pill-group" id="videoQualityGroup">
+              <button type="button" class="pill-btn active" data-vedge="1280">720P 流畅</button>
+              <button type="button" class="pill-btn" data-vedge="1920">1080P 高清</button>
+            </div>
+          </div>
+          <div class="ctrl-row" id="videoFpsRow" style="display:none;">
+            <span class="ctrl-label">导出帧率</span>
+            <div class="pill-group pill-scroll" id="videoFpsGroup">
+              <button type="button" class="pill-btn" data-vfps="24">24fps 电影</button>
+              <button type="button" class="pill-btn active" data-vfps="30">30fps 流畅</button>
+              <button type="button" class="pill-btn" data-vfps="60">60fps 高帧</button>
+            </div>
+          </div>
+          <div class="ctrl-row" id="videoLimitRow" style="display:none;">
+            <span class="ctrl-label">片段上限</span>
+            <div class="pill-group pill-scroll" id="videoLimitGroup">
+              <button type="button" class="pill-btn" data-vsec="10">10秒上限</button>
+              <button type="button" class="pill-btn active" data-vsec="15">15秒上限</button>
+            </div>
+          </div>
+          <div class="ctrl-row" id="videoAudioRow" style="display:none;">
+            <span class="ctrl-label">导出声音</span>
+            <div class="pill-group" id="videoAudioGroup">
+              <button type="button" class="pill-btn active" data-vaudio="1">保留原声</button>
+              <button type="button" class="pill-btn" data-vaudio="0">静音导出</button>
+            </div>
+          </div>
+          <div class="ctrl-row trim-row" id="videoTrimRow" style="display:none;">
+            <span class="ctrl-label">裁剪区间</span>
+            <div class="trim-track-wrap" id="trimTrackWrap">
+              <div class="trim-track-bg"></div>
+              <div class="trim-track-fill" id="trimTrackFill"></div>
+              <input type="range" class="trim-range trim-range-start" id="rangeTrimStart" min="0" max="1000" step="1" value="0" aria-label="裁剪起始时间" />
+              <input type="range" class="trim-range trim-range-end" id="rangeTrimEnd" min="0" max="1000" step="1" value="1000" aria-label="裁剪结束时间" />
+            </div>
+            <span class="trim-val" id="valTrimRange">0.0-15.0s</span>
+          </div>
+          <div class="ctrl-row source-info-row">
+            <span class="source-note" id="alphaDetectHint">当前使用内置示范图，点击上方「换底图照片 / 换透明贴图」即可选择手机相册图片。</span>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="transform">
+          <div class="slider-row">
+            <label class="ctrl-label" for="rangeScale">缩放</label>
+            <input type="range" id="rangeScale" min="15" max="220" step="1" value="72" />
+            <span class="slider-val" id="valScale">72%</span>
+          </div>
+          <div class="slider-row">
+            <label class="ctrl-label" for="rangeRotate">旋转</label>
+            <input type="range" id="rangeRotate" min="-180" max="180" step="1" value="0" />
+            <span class="slider-val" id="valRotate">0°</span>
+          </div>
+          <div class="slider-row">
+            <label class="ctrl-label" for="rangeOpacity">透明度</label>
+            <input type="range" id="rangeOpacity" min="10" max="100" step="1" value="100" />
+            <span class="slider-val" id="valOpacity">100%</span>
+          </div>
+          <div class="ctrl-row align-row">
+            <button type="button" class="pill-btn" id="btnAlignH">水平居中</button>
+            <button type="button" class="pill-btn" id="btnAlignV">垂直居中</button>
+            <button type="button" class="pill-btn" id="btnResetZero">旋转归零</button>
+            <button type="button" class="pill-btn" id="btnResetAll">全部复位</button>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="effects">
+          <div class="ctrl-row">
+            <span class="ctrl-label">叠图去底</span>
+            <div class="pill-group pill-scroll" id="blendGroup">
+              <button type="button" class="pill-btn active" data-blend="normal">标准透明</button>
+              <button type="button" class="pill-btn" data-blend="screen">滤色去黑</button>
+              <button type="button" class="pill-btn" data-blend="key-black">黑底转透明</button>
+              <button type="button" class="pill-btn" data-blend="multiply">正片去白</button>
+              <button type="button" class="pill-btn" data-blend="key-white">白底转透明</button>
+            </div>
+          </div>
+          <div class="slider-row" id="keyStrengthRow" style="display:none;">
+            <label class="ctrl-label" for="rangeKeyThreshold">去底容差</label>
+            <input type="range" id="rangeKeyThreshold" min="5" max="85" step="1" value="28" />
+            <span class="slider-val" id="valKeyThreshold">28</span>
+          </div>
+          <div class="ctrl-row">
+            <span class="ctrl-label">投影衬底</span>
+            <div class="pill-group pill-scroll" id="backdropGroup">
+              <button type="button" class="pill-btn" data-backdrop="none">无</button>
+              <button type="button" class="pill-btn active" data-backdrop="shadow">柔和投影</button>
+              <button type="button" class="pill-btn" data-backdrop="glow">深色衬底</button>
+              <button type="button" class="pill-btn" data-backdrop="outline">白色描边</button>
+            </div>
+          </div>
+          <div class="slider-row">
+            <label class="ctrl-label" for="rangeVignette">底图暗角</label>
+            <input type="range" id="rangeVignette" min="0" max="85" step="1" value="18" />
+            <span class="slider-val" id="valVignette">18%</span>
+          </div>
+        </div>
+
+        <div class="tab-pane" data-pane="watermark">
+          <div class="ctrl-row">
+            <span class="ctrl-label">品牌水印</span>
+            <div class="pill-group pill-scroll" id="wmToggleGroup">
+              <button type="button" class="pill-btn active" data-wm-enabled="0">关闭</button>
+              <button type="button" class="pill-btn" data-wm-enabled="1">开启</button>
+              <button type="button" class="pill-btn pill-upload pill-filename" id="btnPickWmLogo">上传Logo</button>
+              <button type="button" class="pill-btn" id="btnClearWmLogo" style="display:none;">清除</button>
+            </div>
+          </div>
+
+          <div id="wmControlsBody" style="display:none;">
+            <div class="ctrl-row">
+              <span class="ctrl-label">水印模式</span>
+              <div class="pill-group" id="wmModeGroup">
+                <button type="button" class="pill-btn active" data-wm-mode="corner">单枚角标</button>
+                <button type="button" class="pill-btn" data-wm-mode="tile">全图斜铺</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row" id="wmPresetRow">
+              <span class="ctrl-label">内置徽标</span>
+              <div class="pill-group pill-scroll" id="wmPresetGroup">
+                <button type="button" class="pill-btn active" data-wm-preset="badge">山峰标</button>
+                <button type="button" class="pill-btn" data-wm-preset="ring">圆环标</button>
+                <button type="button" class="pill-btn" data-wm-preset="bolt">闪电标</button>
+                <button type="button" class="pill-btn" data-wm-preset="none">仅文字</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row" id="wmKeyRow" style="display:none;">
+              <span class="ctrl-label">Logo去底</span>
+              <div class="pill-group pill-scroll" id="wmKeyGroup">
+                <button type="button" class="pill-btn active" data-wm-key="normal">原图</button>
+                <button type="button" class="pill-btn" data-wm-key="key-black">去黑底</button>
+                <button type="button" class="pill-btn" data-wm-key="key-white">去白底</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row">
+              <label class="ctrl-label" for="wmTextInput">品牌署名</label>
+              <input type="text" class="wm-text-input" id="wmTextInput" maxlength="24" placeholder="输入品牌名 / @账号（可留空）" />
+            </div>
+
+            <div class="ctrl-row">
+              <span class="ctrl-label">字标配色</span>
+              <div class="pill-group" id="wmColorGroup">
+                <button type="button" class="pill-btn active" data-wm-color="light">纯白</button>
+                <button type="button" class="pill-btn" data-wm-color="dark">深黑</button>
+                <button type="button" class="pill-btn" data-wm-color="accent">橙标</button>
+              </div>
+            </div>
+
+            <div class="ctrl-row" id="wmPosRow">
+              <span class="ctrl-label">角标位置</span>
+              <div class="pill-group pill-scroll" id="wmPosGroup">
+                <button type="button" class="pill-btn" data-wm-pos="tl">左上</button>
+                <button type="button" class="pill-btn" data-wm-pos="tr">右上</button>
+                <button type="button" class="pill-btn" data-wm-pos="bl">左下</button>
+                <button type="button" class="pill-btn active" data-wm-pos="br">右下</button>
+                <button type="button" class="pill-btn" data-wm-pos="center">正中</button>
+              </div>
+            </div>
+
+            <div class="slider-row">
+              <label class="ctrl-label" for="rangeWmScale">水印大小</label>
+              <input type="range" id="rangeWmScale" min="10" max="80" step="1" value="24" />
+              <span class="slider-val" id="valWmScale">24%</span>
+            </div>
+
+            <div class="slider-row">
+              <label class="ctrl-label" for="rangeWmOpacity">不透明度</label>
+              <input type="range" id="rangeWmOpacity" min="10" max="100" step="1" value="85" />
+              <span class="slider-val" id="valWmOpacity">85%</span>
+            </div>
+
+            <div class="slider-row">
+              <label class="ctrl-label" for="rangeWmSpacing" id="lblWmSpacing">边缘间距</label>
+              <input type="range" id="rangeWmSpacing" min="2" max="18" step="1" value="5" />
+              <span class="slider-val" id="valWmSpacing">5%</span>
+            </div>
+          </div>
+
+          <div class="ctrl-row source-info-row" id="wmOffHint">
+            <span class="source-note">开启后可在照片中添加专属品牌 Logo PNG、内置矢量徽标或 @账号文字水印，支持单枚角标拖动或全图斜铺防盗。</span>
+          </div>
+        </div>
+        </div>
+      </div>
+
+      <div class="action-bar" id="actionBar">
+        <button type="button" class="action-btn secondary" id="btnSaveAlbum">保存到相册</button>
+        <button type="button" class="action-btn primary" id="btnPostNote">发小红书笔记</button>
+      </div>
+    </section>
+
+    <input type="file" id="bgFileInput" accept="image/*,video/*" hidden />
+    <input type="file" id="stickerFileInput" accept="image/*" hidden />
+    <input type="file" id="wmFileInput" accept="image/*" hidden />
+    <video id="sourceVideo" muted playsinline webkit-playsinline preload="auto" class="hidden-video-decoder"></video>
+  </div>
+
+  <div class="modal-mask" id="exportModalMask" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="exportModalTitle">合成图预览</h2>
+        <div class="modal-head-actions">
+          <button type="button" class="modal-close" id="btnModalFullPreview" aria-label="全屏查看">全屏</button>
+          <button type="button" class="modal-close" id="btnCloseModal" aria-label="关闭">关闭</button>
+        </div>
+      </div>
+      <div class="modal-preview-wrap">
+        <img id="modalPreviewImg" alt="高清合成图预览" />
+        <video id="modalPreviewVideo" controls playsinline webkit-playsinline muted style="display:none;"></video>
+      </div>
+      <p class="modal-meta" id="modalMeta"></p>
+      <p class="modal-tip" id="modalTip"></p>
+      <div class="modal-actions">
+        <button type="button" class="action-btn primary" id="btnModalOk">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="videoProgressModalMask" role="dialog" aria-modal="true" aria-labelledby="videoProgressTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2 id="videoProgressTitle">正在合成贴纸视频</h2>
+      </div>
+      <p class="confirm-text" id="videoProgressStage" role="status">正在准备视频逐帧合成…</p>
+      <div class="progress-row">
+        <progress class="video-export-progress" id="videoProgressBar" max="100" value="0"></progress>
+        <span class="progress-pct" id="videoProgressPct">0%</span>
+      </div>
+      <p class="modal-tip">合成期间请勿切出或锁屏，超长视频将自动截取设定上限片段。</p>
+      <div class="modal-actions">
+        <button type="button" class="action-btn secondary" id="btnCancelVideoExport">取消导出</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="confirmModalMask" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h2 id="confirmModalTitle">恢复内置示例？</h2>
+        <button type="button" class="modal-close" id="btnCancelConfirm" aria-label="取消">取消</button>
+      </div>
+      <p class="confirm-text" id="confirmModalDesc">你已手动替换了图片，恢复内置示例将覆盖当前图片与调节参数，是否继续？</p>
+      <div class="modal-actions">
+        <button type="button" class="action-btn secondary" id="btnConfirmKeep">保留当前图片</button>
+        <button type="button" class="action-btn primary" id="btnConfirmResetDemo">恢复示例</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-preview-overlay" id="fullPreviewOverlay" role="dialog" aria-modal="true" aria-label="全屏沉浸预览">
+    <div class="full-top-bar" id="fullTopBar">
+      <button type="button" class="full-pill-btn" id="btnExitFullPreview">退出全屏</button>
+      <span class="full-meta-pill" id="fullMetaPill">全屏预览</span>
+    </div>
+    <div class="full-stage-wrap" id="fullStageWrap">
+      <canvas id="fullPreviewCanvas" style="display:none;"></canvas>
+      <img id="fullPreviewImg" alt="全屏合成图预览" style="display:none;" />
+      <video id="fullPreviewVideo" controls playsinline webkit-playsinline style="display:none;"></video>
+    </div>
+    <div class="full-bottom-bar" id="fullBottomBar" style="display:none;">
+      <button type="button" class="video-play-btn" id="btnFullPlay" aria-label="全屏播放或暂停">▶</button>
+      <input type="range" class="video-seek" id="fullSeekRange" min="0" max="1000" step="1" value="0" aria-label="全屏视频进度" />
+      <span class="video-time" id="fullTimeLabel">00:00 / 00:00</span>
+      <button type="button" class="video-mute-btn" id="btnFullMute" aria-label="切换全屏声音">原声</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="./demo.js"></script>
+  <script defer src="./mp4-muxer.js"></script>
+  <script defer src="./video-engine.js"></script>
+  <script defer src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "sport-sticker-minitool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小红书运动透明贴图合成小工具（照片底图与透明运动数据贴图合成导出）",
+  "scripts": {
+    "build": "node ./scripts/pack.mjs"
+  }
+}
